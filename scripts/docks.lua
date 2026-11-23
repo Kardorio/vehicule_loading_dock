@@ -164,7 +164,7 @@ function Docks.sync(dock)
   local entity, old = dock.entity, dock.inventory_entity
   if old and old.valid and entity.position.x == dock.position.x
     and entity.position.y == dock.position.y and entity.direction == dock.direction then
-    old.force = entity.force
+    if old.force ~= entity.force then old.force = entity.force end
     return true
   end
   local inventory, temporary, settings
@@ -221,23 +221,28 @@ function Docks.on_rotated(event)
   end
 end
 
-function Docks.tick()
-  for id, dock in pairs(storage.docks) do
-    if not dock.entity.valid then
-      Docks.remove(id)
-    elseif Docks.sync(dock) and dock.inventory_entity.valid then
-      local vehicle, status = Detection.find_candidate_vehicle(dock.entity)
-      local powered = Power.is_powered(dock.entity)
-      dock.current_vehicle = powered and vehicle or nil
-      dock.status = powered and status or "no-power"
-      if powered and vehicle then
-        Transfer.run(dock.inventory_entity.get_inventory(defines.inventory.chest),
-          Detection.get_inventory(vehicle), dock.configuration)
-      end
-      Circuit.update(dock, vehicle)
-      Indicator.update(dock)
-      Gui.refresh(dock)
+local function process(id, dock)
+  if not dock.entity.valid then
+    Docks.remove(id)
+  elseif Docks.sync(dock) and dock.inventory_entity.valid then
+    local vehicle, status = Detection.find_candidate_vehicle(dock.entity)
+    local powered = Power.is_powered(dock.entity)
+    dock.current_vehicle = powered and vehicle or nil
+    dock.status = powered and status or "no-power"
+    if powered and vehicle then
+      Transfer.run(dock.inventory_entity.get_inventory(defines.inventory.chest),
+        Detection.get_inventory(vehicle), dock.configuration)
     end
+    Circuit.update(dock, vehicle)
+    Indicator.update(dock)
+    Gui.refresh(dock)
+  end
+end
+
+-- A slot restricts the pass to one tenth of the docks, spreading the load over the interval.
+function Docks.tick(slot)
+  for id, dock in pairs(storage.docks) do
+    if not slot or id % C.check_interval == slot then process(id, dock) end
   end
 end
 

@@ -8,7 +8,7 @@ Mod pour **Factorio 2.1**. Le joueur conduit son véhicule ; le quai automatise 
 2. Poser le bâtiment de 8×8 cases. La bande technique occupe un bord de 1×8 ; les autres cases constituent le stationnement.
 3. Alimenter le quai avec un réseau électrique (consommation fixe de 30 kW), puis ouvrir le quai pour accéder au stock de 100 emplacements et aux deux grilles de filtres.
 4. Choisir jusqu’à dix types d’objets à charger et dix à décharger. Aucune quantité n’est définie ; toutes les qualités sont acceptées et conservées.
-5. Alimenter ou vider le stock avec des bras classiques placés le long du bord extérieur de la bande technique, ou à la main.
+5. Alimenter ou vider le stock avec des bras ou des chargeurs (loaders, par exemple AAI Loaders) placés le long du bord extérieur de la bande technique, ou à la main.
 6. Garer un seul véhicule complètement dans la zone libre, puis s’arrêter. Le quai décharge avant de charger, autant que les inventaires le permettent.
 
 Les voitures, chars et spidertrons sont compatibles, ainsi que les véhicules de mods utilisant les types `car` et `spider-vehicle` avec un coffre. Seul le coffre est manipulé : ni carburant, ni munitions, ni grille d’équipement. Le véhicule doit appartenir à la force du quai.
@@ -42,6 +42,7 @@ Structure reprise des autres mods du dossier : `data.lua` et `prototypes/` pour 
 python3 tests/circuit.py # lecture des réseaux rouge et vert, présence et cycle de vie
 python3 tests/smoke.py # scénario dans le moteur Factorio installé
 python3 tests/pyanodon.py # recette et déblocage avec le pack Pyanodon installé
+python3 tests/loaders.py # AAI Loaders en entrée et en sortie, quatre orientations
 python3 tests/migration.py # migration réelle du stock 50 → 100
 python3 tests/visual_smoke.py # interface réelle et capture hors écran
 python3 tests/summary_visual.py # résumé conducteur et pilotage distant réels

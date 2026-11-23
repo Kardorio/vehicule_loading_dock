@@ -10,10 +10,8 @@ end
 
 script.on_init(initialize)
 script.on_configuration_changed(initialize)
-script.on_nth_tick(C.check_interval, function()
-  Docks.tick()
-  Summary.refresh_all()
-end)
+script.on_nth_tick(1, function(event) Docks.tick(event.tick % C.check_interval) end)
+script.on_nth_tick(C.check_interval, Summary.refresh_all)
 script.on_event(defines.events.on_tick, Summary.on_tick)
 script.on_event({defines.events.on_player_driving_changed_state,
   defines.events.on_player_controller_changed, defines.events.on_player_joined_game}, Summary.on_player_changed)

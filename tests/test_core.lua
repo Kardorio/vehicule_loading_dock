@@ -17,8 +17,15 @@ local function equal(actual, expected)
   assert(actual == expected, tostring(actual) .. ' != ' .. tostring(expected))
 end
 local function stack(name, count, quality, metadata)
-  local result = {valid_for_read = name ~= nil, name = name, count = count or 0,
-    quality = prototypes.quality[quality or 'normal'], metadata = metadata, limit = 100}
+  local state = {valid_for_read = name ~= nil, count = count or 0}
+  local result = setmetatable({name = name,
+    quality = prototypes.quality[quality or 'normal'], metadata = metadata, limit = 100}, {
+    __index = state,
+    __newindex = function(_, key, value)
+      state[key] = value
+      if key == 'count' then state.valid_for_read = value > 0 end
+    end,
+  })
   result.can_set_stack = function(candidate)
     return candidate.count <= result.limit
   end
@@ -36,12 +43,49 @@ local function stack(name, count, quality, metadata)
   end
   return result
 end
+local comparisons = {
+  ['='] = function(a, b) return a == b end, ['≠'] = function(a, b) return a ~= b end,
+  ['<'] = function(a, b) return a < b end, ['>'] = function(a, b) return a > b end,
+  ['≤'] = function(a, b) return a <= b end, ['≥'] = function(a, b) return a >= b end,
+}
+-- Mirrors the engine's LuaInventory.insert: bar, slot filters with quality comparators,
+-- existing stacks before empty slots.
+local function accepts(filter, source)
+  if not filter then return true end
+  if type(filter) == 'string' then filter = {name = filter} end
+  if filter.name and filter.name ~= source.name then return false end
+  local expected = prototypes.quality[filter.quality or 'normal'].level
+  return comparisons[filter.comparator or '='](source.quality.level, expected)
+end
 local function inventory(slots, bar, filters)
   slots.valid = true
   slots.supports_bar = function() return bar ~= nil end
   slots.get_bar = function() return bar end
   slots.supports_filters = function() return filters ~= nil end
   slots.get_filter = function(index) return filters[index] end
+  slots.get_contents = function()
+    local contents = {}
+    for _, slot in ipairs(slots) do
+      if slot.valid_for_read then contents[#contents + 1] = {name = slot.name, count = slot.count, quality = slot.quality.name} end
+    end
+    return contents
+  end
+  slots.insert = function(source)
+    local last, before = #slots, source.count
+    if bar then last = math.min(last, bar - 1) end
+    local probe = {name = source.name, quality = source.quality, metadata = source.metadata,
+      count = source.count, valid_for_read = true}
+    for pass = 1, 2 do
+      for index = 1, last do
+        if probe.count == 0 then break end
+        local destination = slots[index]
+        if (pass == 1) == destination.valid_for_read and accepts(filters and filters[index], probe) then
+          destination.transfer_stack(probe)
+        end
+      end
+    end
+    return before - probe.count
+  end
   return slots
 end
 local function dock(direction)

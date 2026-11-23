@@ -116,6 +116,7 @@ data:extend({
     icon = graphics .. "icon.png",
     icon_size = 1254,
     flags = {
+      "player-creation",
       "placeable-off-grid",
       "not-on-map",
       "not-blueprintable",

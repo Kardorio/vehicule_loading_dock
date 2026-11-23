@@ -10,6 +10,7 @@ function Indicator.destroy(dock)
     if object.valid then object.destroy() end
   end
   dock.indicator = nil
+  dock.indicator_state = nil
 end
 
 function Indicator.update(dock)
@@ -18,7 +19,12 @@ function Indicator.update(dock)
     Indicator.destroy(dock)
     return
   end
-  local target = {entity = entity, offset = Geometry.get_status_light_offset(entity)}
+  local offset = Geometry.get_status_light_offset(entity)
+  local state = tostring(dock.status) .. "|" .. offset.x .. "|" .. offset.y
+  local current = dock.indicator
+  if current and dock.indicator_state == state and current.housing and current.housing.valid
+    and current.bulb and current.bulb.valid and current.glow and current.glow.valid then return end
+  local target = {entity = entity, offset = offset}
   local powered = dock.status ~= "no-power"
   local color = powered and (dock.status == "ready" and READY or WAITING) or OFF
   if dock.indicator and (not dock.indicator.housing or not dock.indicator.housing.valid) then
@@ -49,6 +55,7 @@ function Indicator.update(dock)
   indicator.bulb.color = color
   indicator.glow.color = color
   indicator.glow.visible = powered
+  dock.indicator_state = state
 end
 
 return Indicator
