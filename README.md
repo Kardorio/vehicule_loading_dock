@@ -43,6 +43,7 @@ python3 tests/circuit.py # lecture des réseaux rouge et vert, présence et cycl
 python3 tests/smoke.py # scénario dans le moteur Factorio installé
 python3 tests/pyanodon.py # recette et déblocage avec le pack Pyanodon installé
 python3 tests/loaders.py # AAI Loaders en entrée et en sortie, quatre orientations
+python3 tests/bench.py --ref <révision> # coût du script : 100 quais vides puis avec voitures pleines garées
 python3 tests/migration.py # migration réelle du stock 50 → 100
 python3 tests/visual_smoke.py # interface réelle et capture hors écran
 python3 tests/summary_visual.py # résumé conducteur et pilotage distant réels
