@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.3.1
+Date: 2026-12-03
+  Compatibility:
+    - The dock recipe is unlocked by Automobilism again when another mod, such as Factorio+, rewrites that technology.
+---------------------------------------------------------------------------------------------------
 Version: 1.3.0
 Date: 2026-11-23
   Changes:

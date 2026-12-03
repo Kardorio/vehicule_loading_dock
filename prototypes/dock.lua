@@ -145,8 +145,6 @@ data:extend({
   },
 })
 
-table.insert(data.raw.technology.automobilism.effects, {type = "unlock-recipe", recipe = name})
-
 local output = table.deepcopy(data.raw["constant-combinator"]["constant-combinator"])
 output.name = C.circuit_name
 output.flags = {"placeable-off-grid", "not-on-map", "not-blueprintable", "not-deconstructable", "hide-alt-info"}

@@ -30,7 +30,7 @@ if dist.exists():
     shutil.rmtree(dist)
 dist.mkdir()
 archive_path = dist / f"{name}_{version}.zip"
-files = ["info.json", "data.lua", "control.lua", "README.md", "LICENSE", "thumbnail.png"]
+files = ["info.json", "data.lua", "data-final-fixes.lua", "control.lua", "README.md", "LICENSE", "thumbnail.png"]
 directories = ["prototypes", "scripts", "graphics", "locale"]
 if (root / "changelog.txt").is_file():
     files.append("changelog.txt")
